@@ -1,10 +1,10 @@
 {
   "upstream": {
     "repository": "https://github.com/anomalyco/opentui.git",
-    "tag": "v0.9.12",
-    "commit": "00c3a441dd50ce33660f73e7515cfabe744bdb0b"
+    "tag": "v0.9.17",
+    "commit": "cb9e089dc7df546336f04580886bb3277e4ac7bd"
   },
-  "releaseVersion": "0.9.12",
+  "releaseVersion": "0.9.17",
   "packages": [
     "core-android-arm64",
     "core",

@@ -10,24 +10,24 @@ printf '%s\n' 'deb https://packages.termux.dev/apt/termux-main stable main' > "$
 apt update -y
 apt install -y binutils clang curl file git libc++ ndk-sysroot nodejs-lts npm tar xz-utils zig
 
-# Pinned OpenTUI requires Zig 0.17.x. Termux's stock `zig` package now ships
-# 0.17.0, so install it from apt rather than a fragile 50 MB tarball. If a
-# future apt moves ahead, fall back to the exact pin from ziglang.org.
-ZIG_VERSION="0.17.0"
+# Upstream OpenTUI now requires Zig >= 0.17.1 (build.zig.zon's
+# minimum_zig_version). Termux's apt still ships 0.17.0, which is too old, so
+# reject exactly 0.17.0 and install the pin from ziglang.org. A newer 0.17.x
+# from apt is accepted as-is.
+ZIG_VERSION="0.17.1"
 got="$(zig version 2>/dev/null || true)"
-case "$got" in
-  0.17.*) echo "✓ apt zig ${got}" ;;
-  *)
-    ZIG_FILE="zig-aarch64-linux-${ZIG_VERSION}.tar.xz"
-    ZIG_URL="https://ziglang.org/download/${ZIG_VERSION}/${ZIG_FILE}"
-    echo "apt zig '${got}' is not 0.17.x; installing Zig ${ZIG_VERSION} from ${ZIG_URL}"
-    curl -fsSL --connect-timeout 20 --max-time 600 --retry 5 --retry-all-errors -o "$PREFIX/tmp/$ZIG_FILE" "$ZIG_URL"
-    mkdir -p "$PREFIX/opt/zig"
-    tar -xJf "$PREFIX/tmp/$ZIG_FILE" -C "$PREFIX/opt/zig" --strip-components=1
-    rm -f "$PREFIX/tmp/$ZIG_FILE"
-    ln -sf "$PREFIX/opt/zig/zig" "$PREFIX/bin/zig"
-    ;;
-esac
+if printf '%s' "$got" | grep -qE '^0\.17\.' && [ "$got" != "0.17.0" ]; then
+  echo "✓ apt zig ${got}"
+else
+  ZIG_FILE="zig-aarch64-linux-${ZIG_VERSION}.tar.xz"
+  ZIG_URL="https://ziglang.org/download/${ZIG_VERSION}/${ZIG_FILE}"
+  echo "apt zig '${got}' is below 0.17.1; installing Zig ${ZIG_VERSION} from ${ZIG_URL}"
+  curl -fsSL --connect-timeout 20 --max-time 600 --retry 5 --retry-all-errors -o "$PREFIX/tmp/$ZIG_FILE" "$ZIG_URL"
+  mkdir -p "$PREFIX/opt/zig"
+  tar -xJf "$PREFIX/tmp/$ZIG_FILE" -C "$PREFIX/opt/zig" --strip-components=1
+  rm -f "$PREFIX/tmp/$ZIG_FILE"
+  ln -sf "$PREFIX/opt/zig/zig" "$PREFIX/bin/zig"
+fi
 
 BUN_TERMUX_VERSION="1.4.5-patched"
 curl -fsSL -o "$PREFIX/tmp/bun.deb" \

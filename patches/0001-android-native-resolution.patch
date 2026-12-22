@@ -1,19 +1,19 @@
 diff --git a/packages/core/src/node-asset-target.ts b/packages/core/src/node-asset-target.ts
-index 4697e21c..c6ca6986 100644
+index 10596a8..ea879da 100644
 --- a/packages/core/src/node-asset-target.ts
 +++ b/packages/core/src/node-asset-target.ts
 @@ -1,5 +1,6 @@
  export type NodeAssetTarget = {
--  readonly platform: "darwin" | "linux" | "win32"
+-  readonly platform: "darwin" | "linux" | "win32" | "freebsd"
 +  // ── ANDROIDTUI: "android" covers Termux on-device builds ────────────────
-+  readonly platform: "darwin" | "linux" | "win32" | "android"
++  readonly platform: "darwin" | "linux" | "win32" | "freebsd" | "android"
    readonly arch: "arm64" | "x64"
    readonly libc?: "glibc" | "musl"
  }
-@@ -14,8 +15,23 @@ const NATIVE_FILE_NAMES = {
-   darwin: "libopentui.dylib",
+@@ -15,8 +16,23 @@ const NATIVE_FILE_NAMES = {
    linux: "libopentui.so",
    win32: "opentui.dll",
+   freebsd: "libopentui.so",
 +  // ── ANDROIDTUI: Android/Termux — Bionic ELF, same extension as linux ────
 +  android: "libopentui.so",
  } as const
@@ -34,7 +34,7 @@ index 4697e21c..c6ca6986 100644
  export function getNativeAssetDescriptor(target: NodeAssetTarget): NativeAssetDescriptor {
    if (!Object.hasOwn(NATIVE_FILE_NAMES, target.platform) || (target.arch !== "arm64" && target.arch !== "x64")) {
      throw new Error(`Unsupported OpenTUI Node asset target: ${String(target.platform)}-${String(target.arch)}`)
-@@ -29,7 +45,11 @@ export function getNativeAssetDescriptor(target: NodeAssetTarget): NativeAssetDe
+@@ -30,7 +46,11 @@ export function getNativeAssetDescriptor(target: NodeAssetTarget): NativeAssetDe
    }
  
    const libcSuffix = target.platform === "linux" && target.libc === "musl" ? "-musl" : ""
@@ -47,7 +47,7 @@ index 4697e21c..c6ca6986 100644
    const fileName = NATIVE_FILE_NAMES[target.platform]
    return {
      key: `${packageName}/${fileName}`,
-@@ -40,6 +60,17 @@ export function getNativeAssetDescriptor(target: NodeAssetTarget): NativeAssetDe
+@@ -41,6 +61,17 @@ export function getNativeAssetDescriptor(target: NodeAssetTarget): NativeAssetDe
  
  export function getCurrentNodeAssetTarget(): NodeAssetTarget {
    const libc = process.env.OPENTUI_LIBC

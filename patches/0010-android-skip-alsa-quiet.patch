@@ -1,0 +1,16 @@
+diff --git a/packages/native/src/audio.zig b/packages/native/src/audio.zig
+index 875b1e9..0fee7e4 100644
+--- a/packages/native/src/audio.zig
++++ b/packages/native/src/audio.zig
+@@ -1009,7 +1009,10 @@ fn ensureContextInitialized(engine: *Engine) i32 {
+     }
+ 
+     engine.context_initialized = true;
+-    if (builtin.os.tag == .linux) ot_audio_quiet_alsa(&engine.context);
++    // ── ANDROIDTUI: Android's OS tag is .linux, but Bionic has no ALSA, so the
++    // shim's ot_audio_quiet_alsa (guarded by MA_HAS_ALSA) is compiled out and
++    // this call would leave an unresolved symbol in libopentui.so. Skip it.
++    if (builtin.os.tag == .linux and builtin.abi != .android) ot_audio_quiet_alsa(&engine.context);
+     return Status.ok;
+ }
+ 

@@ -7,3 +7,4 @@
 0007-android-clipboard-thread-join.patch
 0008-android-tagged-ffi-pointers.patch
 0009-android-bundle-libcxx-includes.patch
+0010-android-skip-alsa-quiet.patch
